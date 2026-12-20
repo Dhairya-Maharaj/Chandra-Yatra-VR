@@ -5,6 +5,8 @@
  * in Meta Quest Browser without relying on ASCII-only A-Frame SDF fonts.
  */
 window.CYUI = (function () {
+  // Supersampling factor for every Canvas texture (2 = 4x the pixels, much sharper text)
+  const Q = 2;
   const FONT_STACK = "'Noto Sans Devanagari', 'Noto Sans', 'Nirmala UI', 'Kohinoor Devanagari', 'Mangal', system-ui, sans-serif";
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -40,7 +42,15 @@ window.CYUI = (function () {
     const prev = mesh.material && mesh.material.map;
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace || "srgb";
-    tex.anisotropy = 4;
+    let maxAniso = 8;
+    try {
+      const sc = document.getElementById("cy-scene");
+      if (sc && sc.renderer) maxAniso = Math.min(16, sc.renderer.capabilities.getMaxAnisotropy());
+    } catch (e) {}
+    tex.anisotropy = maxAniso;
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     tex.needsUpdate = true;
     mesh.material = new THREE.MeshBasicMaterial({
       map: tex,
@@ -54,9 +64,10 @@ window.CYUI = (function () {
 
   function drawSignCanvas(titleEn, titleHi, subEn, subHi, accent = "#ff9933") {
     const canvas = document.createElement("canvas");
-    canvas.width = 1024;
-    canvas.height = 320;
+    canvas.width = (1024) * Q;
+    canvas.height = (320) * Q;
     const c = canvas.getContext("2d");
+    c.scale(Q, Q);
 
     c.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -103,9 +114,10 @@ window.CYUI = (function () {
 
   function drawButtonCanvas(labelEn, labelHi, accent = "#ff9933", active = false) {
     const canvas = document.createElement("canvas");
-    canvas.width = 640;
-    canvas.height = 180;
+    canvas.width = (640) * Q;
+    canvas.height = (180) * Q;
     const c = canvas.getContext("2d");
+    c.scale(Q, Q);
 
     c.clearRect(0, 0, 640, 180);
     roundRect(c, 8, 8, 624, 164, 28);
@@ -129,9 +141,10 @@ window.CYUI = (function () {
   function drawInfoCardCanvas(item) {
     const W = 1280, H = 980;
     const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = (W) * Q;
+    canvas.height = (H) * Q;
     const c = canvas.getContext("2d");
+    c.scale(Q, Q);
     const accent = item.accent || "#ff9933";
 
     c.clearRect(0, 0, W, H);
@@ -246,9 +259,10 @@ window.CYUI = (function () {
   function drawControlsBoardCanvas() {
     const W = 1024, H = 640;
     const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = (W) * Q;
+    canvas.height = (H) * Q;
     const c = canvas.getContext("2d");
+    c.scale(Q, Q);
     const d = window.CY_DATA.scenes.explore;
 
     roundRect(c, 12, 12, W - 24, H - 24, 30);
@@ -292,9 +306,10 @@ window.CYUI = (function () {
   function drawCockpitScreenCanvas(phaseEn, phaseHi, altKm, velKms, countdownText, subEn, subHi) {
     const W = 1024, H = 512;
     const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = (W) * Q;
+    canvas.height = (H) * Q;
     const c = canvas.getContext("2d");
+    c.scale(Q, Q);
 
     roundRect(c, 8, 8, W - 16, H - 16, 24);
     c.fillStyle = "rgba(4, 14, 28, 0.96)";
@@ -352,9 +367,10 @@ window.CYUI = (function () {
   function drawSubtitleCanvas(enText, hiText, speaker = "") {
     const W = 1280, H = 260;
     const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = (W) * Q;
+    canvas.height = (H) * Q;
     const c = canvas.getContext("2d");
+    c.scale(Q, Q);
 
     c.clearRect(0, 0, W, H);
     roundRect(c, 16, 16, W - 32, H - 32, 26);
@@ -391,9 +407,10 @@ window.CYUI = (function () {
   function drawQuoteBannerCanvas() {
     const W = 1400, H = 400;
     const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = (W) * Q;
+    canvas.height = (H) * Q;
     const c = canvas.getContext("2d");
+    c.scale(Q, Q);
 
     roundRect(c, 14, 14, W - 28, H - 28, 36);
     const grad = c.createLinearGradient(0, 0, 1400, 400);
